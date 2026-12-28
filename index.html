@@ -311,6 +311,16 @@ select {
     grid-template-columns:1fr;
   }
 }
+#confirm-share {
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: .75rem;
+  background: var(--wash);
+}
+#confirm-share h3 {
+  margin: 0;
+}
 </style></head>
 <body>
   <main>
@@ -397,6 +407,12 @@ select {
         <h2 id="health-link-heading">SMART Health Link</h2>
         <p class="note">Create an encrypted IPS document from this patient and the matching observations. Share the resulting link or QR code only with someone you trust.</p>
         <button id="create-link" type="button">Create SMART Health Link</button>
+        <section id="confirm-share" aria-labelledby="confirm-share-heading" hidden>
+          <h3 id="confirm-share-heading">Confirm before creating a link</h3>
+          <p>The encrypted summary includes your patient information and matching observations. It will be uploaded to the SHL hosting service. Anyone with the link or QR code may be able to view it.</p>
+          <button id="confirm-create" type="button">Confirm and create link</button>
+          <button id="cancel-create" class="secondary-button" type="button">Cancel</button>
+        </section>
         <p id="link-status" role="status"></p>
         <textarea id="share-url" aria-label="Shareable link" readonly hidden></textarea>
         <div id="qr" aria-label="QR code for the SMART Health Link">
@@ -410,7 +426,26 @@ select {
 var currentPatient=null,currentObservations=[];
 var observationCodes=["8302-2","85354-9","8480-6","8462-4","2085-9","13457-7"];
 FHIR.oauth2.ready().then(function(client){return loadPatientRecord(client)}).catch(function(){var e=document.getElementById("error");e.hidden=false;e.textContent="We could not load your patient record. Please sign in again.";});
-document.getElementById("create-link").addEventListener("click",function(){createHealthLink().catch(function(error){document.getElementById("link-status").textContent=(error&&error.message)||"Could not create the link. Check your connection and try again.";var button=document.getElementById("create-link");button.disabled=false;button.textContent="Try again";});});
+// Review the sharing details before starting link creation.
+var shareButton = document.getElementById("create-link");
+var confirmation = document.getElementById("confirm-share");
+shareButton.addEventListener("click", function () {
+  confirmation.hidden = false;
+  document.getElementById("confirm-create").focus();
+});
+document.getElementById("cancel-create").addEventListener("click", function () {
+  confirmation.hidden = true;
+  shareButton.focus();
+});
+document.getElementById("confirm-create").addEventListener("click", function () {
+  confirmation.hidden = true;
+  shareButton.focus();
+  createHealthLink().catch(function (error) {
+    document.getElementById("link-status").textContent = (error && error.message) || "Could not create the link. Check your connection and try again.";
+    shareButton.disabled = false;
+    shareButton.textContent = "Try again";
+  });
+});
 document.getElementById("sign-out").addEventListener("click",function(event){event.preventDefault();sessionStorage.clear();location.href="./";});
 // Reads the signed-in Patient and its matching coded Observations; identity stays visible if results fail.
 function loadPatientRecord(client){document.getElementById("signed-out").hidden=true;document.getElementById("record").hidden=false;return client.patient.read().then(function(patient){showPatient(patient);loadSummarySections(client,client.patient.id);return loadObservations(client,client.patient.id)}).then(showResults).catch(function(){document.getElementById("loading").hidden=true;var e=document.getElementById("observation-error");e.hidden=false;e.textContent="We could not load recent results. Your patient identity is still shown.";});}

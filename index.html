@@ -348,6 +348,7 @@ textarea {
         <h2 id="followup-heading">Schedule a follow-up</h2>
         <p class="note">Below are dates and times that are available for all physicians. Please schedule a follow-up if necessary or if there are any questions.</p>
         <form id="followup-form">
+          <p><label for="followup-type">Visit type</label><select id="followup-type" required><option value="In person">In person</option><option value="Telehealth">Telehealth</option></select></p>
           <p><label for="followup-physician">Choose a physician</label><select id="followup-physician" required><option value="">Select a physician</option><option>Dr. Maya Chen</option><option>Dr. Daniel Brooks</option><option>Dr. Sofia Patel</option><option>Dr. Elena Rivera</option></select></p>
           <p><label for="followup-date">Choose a date</label><select id="followup-date" required></select></p>
           <p><label for="followup-time">Choose a time</label><select id="followup-time" required></select></p>
@@ -551,7 +552,7 @@ function setupFollowup(){
     if(!form.reportValidity())return;
     var start=new Date(date.value+"T"+time.value+":00"),physician=document.getElementById("followup-physician").value;
     if(!Number.isFinite(start.getTime())||start<=new Date()){status.textContent="Please choose a future time.";return;}
-    status.textContent="Selected "+physician+" for "+start.toLocaleString(undefined,{dateStyle:"full",timeStyle:"short"})+". You will be contacted to confirm the appointment and provide requested information.";
+    status.textContent="Selected "+document.getElementById("followup-type").value+" visit with "+physician+" for "+start.toLocaleString(undefined,{dateStyle:"full",timeStyle:"short"})+". You will be contacted to confirm the appointment and provide requested information.";
   });
   form.addEventListener("change",function(){download.hidden=true;status.textContent="";if(url){URL.revokeObjectURL(url);url=null;}});
   form.addEventListener("submit",function(event){
@@ -560,10 +561,10 @@ function setupFollowup(){
     if(!Number.isFinite(start.getTime())||start<=new Date()){status.textContent="Please choose a future time.";return;}
     if(url)URL.revokeObjectURL(url);
     var stamp=function(d){return d.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"");};
-    var calendar=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Tavilo Health//Follow-up Reminder//EN","BEGIN:VEVENT","UID:"+crypto.randomUUID()+"@tavilo.example","DTSTAMP:"+stamp(new Date()),"DTSTART:"+stamp(start),"DTEND:"+stamp(end),"SUMMARY:Follow-up with "+document.getElementById("followup-physician").value+" (unconfirmed)","DESCRIPTION:Contact your physician to confirm an appointment.","STATUS:TENTATIVE","END:VEVENT","END:VCALENDAR",""].join("\r\n");
+    var calendar=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Tavilo Health//Follow-up Reminder//EN","BEGIN:VEVENT","UID:"+crypto.randomUUID()+"@tavilo.example","DTSTAMP:"+stamp(new Date()),"DTSTART:"+stamp(start),"DTEND:"+stamp(end),"SUMMARY:Follow-up with "+document.getElementById("followup-physician").value+" (unconfirmed)","DESCRIPTION:Visit type: "+document.getElementById("followup-type").value+". Contact your physician to confirm an appointment.","STATUS:TENTATIVE","END:VEVENT","END:VCALENDAR",""].join("\r\n");
     url=URL.createObjectURL(new Blob([calendar],{type:"text/calendar;charset=utf-8"}));
     download.href=url;download.download="follow-up-reminder.ics";download.hidden=false;
-    status.textContent="Reminder prepared with "+document.getElementById("followup-physician").value+" for "+start.toLocaleString(undefined,{dateStyle:"full",timeStyle:"short"})+". Contact your physician to confirm the appointment.";
+    status.textContent="Reminder prepared for "+document.getElementById("followup-type").value+" with "+document.getElementById("followup-physician").value+" for "+start.toLocaleString(undefined,{dateStyle:"full",timeStyle:"short"})+". Contact your physician to confirm the appointment.";
   });
 }
 setupFollowup();

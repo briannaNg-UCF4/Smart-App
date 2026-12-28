@@ -403,7 +403,55 @@ document.getElementById("confirm-create").addEventListener("click", function () 
 });
 document.getElementById("sign-out").addEventListener("click",function(event){event.preventDefault();sessionStorage.clear();location.href="./";});
 // Reads the signed-in Patient and its matching coded Observations; identity stays visible if results fail.
-function loadPatientRecord(client){document.getElementById("signed-out").hidden=true;document.getElementById("record").hidden=false;return client.patient.read().then(function(patient){showPatient(patient);loadSummarySections(client,client.patient.id);return loadObservations(client,client.patient.id)}).then(showResults).catch(function(){document.getElementById("loading").hidden=true;var e=document.getElementById("observation-error");e.hidden=false;e.textContent="We could not load recent results. Your patient identity is still shown.";});}
+function loadPatientRecord(client) {
+  document.getElementById("signed-out").hidden = true;
+  document.getElementById("record").hidden = false;
+  return loadSummary(client).then(function (summary) {
+    showPatient(summary.patient);
+    showSummarySections(summary);
+    if (summary.results === null) {
+      document.getElementById("loading").hidden = true;
+      var error = document.getElementById("observation-error");
+      error.hidden = false;
+      error.textContent = "We could not load recent results.";
+    } else {
+      showResults(summary.results);
+    }
+  }).catch(function () {
+    document.getElementById("record").hidden = true;
+    document.getElementById("signed-out").hidden = false;
+  });
+}
+
+// Reads the sections of an International Patient Summary, scoped to the signed-in patient.
+function loadSummary(client) {
+  var id = client.patient.id;
+  return Promise.all([
+    client.patient.read(),
+    search(client, "Condition", id),
+    search(client, "AllergyIntolerance", id),
+    search(client, "MedicationRequest", id),
+    search(client, "Immunization", id),
+    search(client, "Observation", id)
+  ]).then(function (rows) {
+    return {
+      patient: rows[0], problems: rows[1], allergies: rows[2],
+      medications: rows[3], immunizations: rows[4], results: rows[5]
+    };
+  });
+}
+
+// Searches the patient's resources. A failed search stays distinct from an empty list.
+function search(client, type, patientId) {
+  var request = type === "Observation"
+    ? loadObservations(client, patientId)
+    : client.request(type + "?patient=" + encodeURIComponent(patientId) + "&_count=100")
+      .then(function (bundle) {
+        return (bundle.entry || []).map(function (entry) { return entry.resource; })
+          .filter(function (resource) { return resource && resource.resourceType === type; });
+      });
+  return request.catch(function () { return null; });
+}
 // Requests only the listed Observation codes for the authorized patient and reads the returned entries.
 function loadObservations(client,patientId){return client.request("Observation?patient="+encodeURIComponent(patientId)+"&code="+encodeURIComponent(observationCodes.join(","))+"&_count=100").then(function(bundle){return(bundle&&bundle.entry||[]).map(function(x){return x.resource}).filter(Boolean)});}
 // Reads defensive Patient name, gender, birthDate and shows the calculated age.
@@ -429,20 +477,37 @@ async function createHealthLink(){var status=document.getElementById("link-statu
 function base64url(value){var bytes=typeof value==="string"?new TextEncoder().encode(value):value;var binary="";bytes.forEach(function(x){binary+=String.fromCharCode(x);});return btoa(binary).replace(/=+$/g,"").replace(/\+/g,"-").replace(/\//g,"_");}
 
 // Reads each summary resource for the signed-in patient and shows its coded description.
-function loadSummarySections(client,patientId){
-  var sections=[["Condition","conditions"],["AllergyIntolerance","allergies"],["MedicationRequest","medications"],["Immunization","immunizations"]];
-  sections.forEach(function(section){
-    var type=section[0],id=section[1],status=document.getElementById(id+"-status"),list=document.getElementById(id+"-list");
-    client.request(type+"?patient="+encodeURIComponent(patientId)+"&_count=100").then(function(bundle){
-      var items=(bundle.entry||[]).map(function(e){return e.resource;}).filter(function(r){return r&&r.resourceType===type;});
-      if(!items.length){status.textContent="None recorded";return;}
-      if(type==="Condition"){renderProblemGroups(list,items);list.hidden=false;status.hidden=true;return;}
-      items.forEach(function(r){var concept=r.code||r.vaccineCode||r.medicationCodeableConcept;var coding=concept&&(concept.coding||[])[0];var name=(concept&&concept.text)||(coding&&(coding.display||coding.code))||(r.medicationReference&&r.medicationReference.display)||type;var li=document.createElement("li");li.textContent=name;list.appendChild(li);});
-      list.hidden=false;status.hidden=true;
-    }).catch(function(){status.textContent="Could not load this section.";});
+function showSummarySections(summary) {
+  var sections = [
+    ["Condition", "conditions", summary.problems],
+    ["AllergyIntolerance", "allergies", summary.allergies],
+    ["MedicationRequest", "medications", summary.medications],
+    ["Immunization", "immunizations", summary.immunizations]
+  ];
+  sections.forEach(function (section) {
+    var type = section[0], id = section[1], items = section[2];
+    var status = document.getElementById(id + "-status");
+    var list = document.getElementById(id + "-list");
+    if (items === null) { status.textContent = "Could not load this section."; return; }
+    if (!items.length) { status.textContent = "None recorded"; return; }
+    list.textContent = "";
+    if (type === "Condition") {
+      renderProblemGroups(list, items);
+    } else {
+      items.forEach(function (resource) {
+        var concept = resource.code || resource.vaccineCode || resource.medicationCodeableConcept;
+        var coding = concept && (concept.coding || [])[0];
+        var name = (concept && concept.text) || (coding && (coding.display || coding.code))
+          || (resource.medicationReference && resource.medicationReference.display) || type;
+        var item = document.createElement("li");
+        item.textContent = name;
+        list.appendChild(item);
+      });
+    }
+    list.hidden = false;
+    status.hidden = true;
   });
 }
-
 // Offers sample weekday slots in the browser's local time and prepares a tentative calendar reminder.
 function setupFollowup(){
   var date=document.getElementById("followup-date"),time=document.getElementById("followup-time"),form=document.getElementById("followup-form"),status=document.getElementById("followup-status"),download=document.getElementById("followup-download"),url=null;

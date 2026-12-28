@@ -2,43 +2,410 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Patient record | SMART Patient App</title>
+<title>My Summary | Tavilo Health</title>
 <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <style>
-:root{color-scheme:light;--ink:#163047;--muted:#496171;--line:#d6e1e8;--blue:#075d83;--blue-dark:#064563;--surface:#fff;--page:#edf4f7;--wash:#f6fafb}*{box-sizing:border-box}
-body{margin:0;background:var(--page);color:var(--ink);font:1rem/1.6 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:54rem;margin:0 auto;padding:clamp(1rem,4vw,2.25rem)}
-header{padding:1.4rem 0 1rem;border-bottom:1px solid var(--line)}.eyebrow{margin:0;color:var(--blue);font-size:.8rem;font-weight:750;letter-spacing:.12em;text-transform:uppercase}h1{font-size:clamp(2rem,6vw,2.7rem);line-height:1.15;margin:.4rem 0}.page-subtitle{max-width:42rem;margin:.5rem 0 0;color:var(--muted)}
-section.card{background:var(--surface);border:1px solid var(--line);border-radius:1rem;padding:clamp(1rem,3vw,1.5rem);margin:1.1rem 0;box-shadow:0 3px 12px rgba(20,54,75,.045)}h2{font-size:1.2rem;line-height:1.3;margin:0 0 1rem}#identity{font-size:1.35rem;font-weight:700;margin:.1rem 0 1rem}
-.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem}.fact{margin:0;padding:.7rem .8rem;background:var(--wash);border-radius:.65rem}.fact strong{display:block;font-size:.78rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
-.results{margin:0}.result{display:grid;grid-template-columns:minmax(9rem,1fr) 1fr;gap:.7rem;padding:.95rem .2rem;border-top:1px solid var(--line)}.result dt{font-weight:700}.result dd{margin:0;font-size:1.05rem;font-weight:600}.date{display:block;color:var(--muted);font-size:.88rem;font-weight:400}
-.note{color:var(--muted);margin:.2rem 0 1rem}button{font:inherit;font-weight:700;color:#fff;background:var(--blue);border:0;border-radius:.6rem;padding:.75rem 1rem;cursor:pointer}button:hover{background:var(--blue-dark)}button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid #f0b429;outline-offset:3px}button:disabled{opacity:.65;cursor:wait}a{color:var(--blue);font-weight:650}
-textarea{display:block;width:100%;min-height:5rem;margin:.4rem 0 1rem;padding:.7rem;border:1px solid #9bb0bd;border-radius:.5rem;font:.9rem/1.5 ui-monospace,monospace;overflow-wrap:anywhere}#qr{margin-top:.8rem}#qr img,#qr canvas{max-width:100%;height:auto!important;padding:.5rem;background:#fff;border:1px solid var(--line);border-radius:.5rem}
-#link-status,#observation-error{padding:.65rem .8rem;border-radius:.5rem;background:var(--wash);color:var(--ink)}#error{padding:.8rem 1rem;border-left:4px solid #9d2626;background:#fff1f1;color:#541313;border-radius:.25rem}[hidden]{display:none!important}
-@media(max-width:520px){main{padding:1rem}.facts{grid-template-columns:1fr}.fact{padding:.55rem .75rem}.result{grid-template-columns:1fr;gap:.15rem}.result dd{padding-bottom:.25rem}section.card{margin:.8rem 0}}
-.brand{display:flex;align-items:center;gap:.7rem;color:#145953;font-weight:800;font-size:1.22rem;letter-spacing:-.03em}.brand-mark{width:2.6rem;height:2.6rem;flex:none}.welcome{display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:1.6rem;padding:clamp(1.2rem,4vw,2.2rem)!important;background:linear-gradient(130deg,#fff,#f1fbf6)!important}.welcome h2{font-size:clamp(1.5rem,4vw,2rem);letter-spacing:-.035em;margin:.35rem 0 .7rem}.welcome p{color:#405b60}.welcome-art{width:100%;display:block}.sign-in-button{display:inline-block;background:#116c68;color:white;border-radius:.65rem;padding:.75rem 1.35rem;text-decoration:none;font-weight:700}.sign-in-button:hover{background:#0b514e}.secondary-link{display:inline-block;margin:.7rem 0 0;color:#116c68}.brand-caption{font-size:.8rem;text-transform:uppercase;letter-spacing:.12em;font-weight:750;color:#116c68!important}@media(max-width:620px){.welcome{grid-template-columns:1fr;gap:1rem}.welcome-art{max-height:190px}}
-select{display:block;width:min(100%,24rem);margin:.35rem 0;padding:.65rem;border:1px solid #9bb0bd;border-radius:.5rem;background:white;color:var(--ink);font:inherit}#followup-form label{font-weight:700}#followup-status:empty{display:none}#followup-status{background:var(--wash);padding:.75rem;border-radius:.5rem}
-.secondary-button{background:white;color:var(--blue);border:1px solid var(--blue);margin:.5rem 0}.secondary-button:hover{background:var(--wash)}
-.contact-details{display:grid;grid-template-columns:2fr 1fr;gap:.75rem;margin-top:.75rem;overflow-wrap:anywhere}@media(max-width:520px){.contact-details{grid-template-columns:1fr}}
+:root {
+  color-scheme:light;
+  --ink:#163047;
+  --muted:#496171;
+  --line:#d6e1e8;
+  --blue:#075d83;
+  --blue-dark:#064563;
+  --surface:#fff;
+  --page:#edf4f7;
+  --wash:#f6fafb;
+}
+* {
+  box-sizing:border-box;
+}
+body {
+  margin:0;
+  background:var(--page);
+  color:var(--ink);
+  font:1rem/1.6 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+main {
+  max-width:54rem;
+  margin:0 auto;
+  padding:clamp(1rem,4vw,2.25rem);
+}
+header {
+  padding:1.4rem 0 1rem;
+  border-bottom:1px solid var(--line);
+}
+.eyebrow {
+  margin:0;
+  color:var(--blue);
+  font-size:.8rem;
+  font-weight:750;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+}
+h1 {
+  font-size:clamp(2rem,6vw,2.7rem);
+  line-height:1.15;
+  margin:.4rem 0;
+}
+.page-subtitle {
+  max-width:42rem;
+  margin:.5rem 0 0;
+  color:var(--muted);
+}
+section.card {
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:1rem;
+  padding:clamp(1rem,3vw,1.5rem);
+  margin:1.1rem 0;
+  box-shadow:0 3px 12px rgba(20,54,75,.045);
+}
+h2 {
+  font-size:1.2rem;
+  line-height:1.3;
+  margin:0 0 1rem;
+}
+#identity {
+  font-size:1.35rem;
+  font-weight:700;
+  margin:.1rem 0 1rem;
+}
+.facts {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:.75rem;
+}
+.fact {
+  margin:0;
+  padding:.7rem .8rem;
+  background:var(--wash);
+  border-radius:.65rem;
+}
+.fact strong {
+  display:block;
+  font-size:.78rem;
+  letter-spacing:.04em;
+  text-transform:uppercase;
+  color:var(--muted);
+}
+.results {
+  margin:0;
+}
+.result {
+  display:grid;
+  grid-template-columns:minmax(9rem,1fr) 1fr;
+  gap:.7rem;
+  padding:.95rem .2rem;
+  border-top:1px solid var(--line);
+}
+.result dt {
+  font-weight:700;
+}
+.result dd {
+  margin:0;
+  font-size:1.05rem;
+  font-weight:600;
+}
+.date {
+  display:block;
+  color:var(--muted);
+  font-size:.88rem;
+  font-weight:400;
+}
+.note {
+  color:var(--muted);
+  margin:.2rem 0 1rem;
+}
+button {
+  font:inherit;
+  font-weight:700;
+  color:#fff;
+  background:var(--blue);
+  border:0;
+  border-radius:.6rem;
+  padding:.75rem 1rem;
+  cursor:pointer;
+}
+button:hover {
+  background:var(--blue-dark);
+}
+button:focus-visible,a:focus-visible,textarea:focus-visible {
+  outline:3px solid #f0b429;
+  outline-offset:3px;
+}
+button:disabled {
+  opacity:.65;
+  cursor:wait;
+}
+a {
+  color:var(--blue);
+  font-weight:650;
+}
+textarea {
+  display:block;
+  width:100%;
+  min-height:5rem;
+  margin:.4rem 0 1rem;
+  padding:.7rem;
+  border:1px solid #9bb0bd;
+  border-radius:.5rem;
+  font:.9rem/1.5 ui-monospace,monospace;
+  overflow-wrap:anywhere;
+}
+#qr {
+  margin-top:.8rem;
+}
+#qr img,#qr canvas {
+  max-width:100%;
+  height:auto!important;
+  padding:.5rem;
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:.5rem;
+}
+#link-status,#observation-error {
+  padding:.65rem .8rem;
+  border-radius:.5rem;
+  background:var(--wash);
+  color:var(--ink);
+}
+#error {
+  padding:.8rem 1rem;
+  border-left:4px solid #9d2626;
+  background:#fff1f1;
+  color:#541313;
+  border-radius:.25rem;
+}
+[hidden] {
+  display:none!important;
+}
+@media(max-width:520px) {
+  main {
+    padding:1rem;
+  }
+  .facts {
+    grid-template-columns:1fr;
+  }
+  .fact {
+    padding:.55rem .75rem;
+  }
+  .result {
+    grid-template-columns:1fr;
+    gap:.15rem;
+  }
+  .result dd {
+    padding-bottom:.25rem;
+  }
+  section.card {
+    margin:.8rem 0;
+  }
+}
+.brand {
+  display:flex;
+  align-items:center;
+  gap:.7rem;
+  color:#145953;
+  font-weight:800;
+  font-size:1.22rem;
+  letter-spacing:-.03em;
+}
+.brand-mark {
+  width:2.6rem;
+  height:2.6rem;
+  flex:none;
+}
+.welcome {
+  display:grid;
+  grid-template-columns:1.05fr .95fr;
+  align-items:center;
+  gap:1.6rem;
+  padding:clamp(1.2rem,4vw,2.2rem)!important;
+  background:linear-gradient(130deg,#fff,#f1fbf6)!important;
+}
+.welcome h2 {
+  font-size:clamp(1.5rem,4vw,2rem);
+  letter-spacing:-.035em;
+  margin:.35rem 0 .7rem;
+}
+.welcome p {
+  color:#405b60;
+}
+.welcome-art {
+  width:100%;
+  display:block;
+}
+.sign-in-button {
+  display:inline-block;
+  background:#116c68;
+  color:white;
+  border-radius:.65rem;
+  padding:.75rem 1.35rem;
+  text-decoration:none;
+  font-weight:700;
+}
+.sign-in-button:hover {
+  background:#0b514e;
+}
+.secondary-link {
+  display:inline-block;
+  margin:.7rem 0 0;
+  color:#116c68;
+}
+.brand-caption {
+  font-size:.8rem;
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  font-weight:750;
+  color:#116c68!important;
+}
+@media(max-width:620px) {
+  .welcome {
+    grid-template-columns:1fr;
+    gap:1rem;
+  }
+  .welcome-art {
+    max-height:190px;
+  }
+}
+select {
+  display:block;
+  width:min(100%,24rem);
+  margin:.35rem 0;
+  padding:.65rem;
+  border:1px solid #9bb0bd;
+  border-radius:.5rem;
+  background:white;
+  color:var(--ink);
+  font:inherit;
+}
+#followup-form label {
+  font-weight:700;
+}
+#followup-status:empty {
+  display:none;
+}
+#followup-status {
+  background:var(--wash);
+  padding:.75rem;
+  border-radius:.5rem;
+}
+.secondary-button {
+  background:white;
+  color:var(--blue);
+  border:1px solid var(--blue);
+  margin:.5rem 0;
+}
+.secondary-button:hover {
+  background:var(--wash);
+}
+.contact-details {
+  display:grid;
+  grid-template-columns:2fr 1fr;
+  gap:.75rem;
+  margin-top:.75rem;
+  overflow-wrap:anywhere;
+}
+@media(max-width:520px) {
+  .contact-details {
+    grid-template-columns:1fr;
+  }
+}
 </style></head>
-<body><main><header><div class="brand"><svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="14" fill="#116c68"/><path d="M24 9v30M9 24h30" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M12 33c8-2 12-7 15-14" fill="none" stroke="#9de5c9" stroke-width="3" stroke-linecap="round"/></svg><span>Tavilo Health</span></div><h1>My Summary</h1><p class="page-subtitle">Your patient record and recent results from the connected FHIR sandbox.</p></header>
-<section id="signed-out" class="card welcome"><div><p class="brand-caption">Patient portal</p><h2>Welcome to your health summary</h2><p>Sign in to see your patient information and recent results in one place.</p><a class="sign-in-button" href="./launch.html">Sign in as a patient</a><br><a class="secondary-link" href="./health.html">Health check</a></div><svg class="welcome-art" viewBox="0 0 360 230" aria-hidden="true"><defs><linearGradient id="art-bg" x2="1" y2="1"><stop stop-color="#d9f3e8"/><stop offset="1" stop-color="#b9dfe9"/></linearGradient></defs><rect width="360" height="230" rx="24" fill="url(#art-bg)"/><circle cx="282" cy="51" r="27" fill="#f7fff9" opacity=".8"/><path d="M0 161Q78 91 170 151T360 114V230H0Z" fill="#86c8b6"/><path d="M0 190Q96 124 184 181T360 151V230H0Z" fill="#459e91"/><path d="M0 211Q88 161 179 199T360 184V230H0Z" fill="#207c76"/><g transform="translate(143 42)"><rect width="76" height="76" rx="22" fill="#fff" opacity=".92"/><path d="M38 17v42M17 38h42" stroke="#13766e" stroke-width="10" stroke-linecap="round"/></g></svg></section>
-<section id="record" hidden><section class="card" aria-labelledby="patient-heading"><h2 id="patient-heading">Patient</h2><p id="identity"></p><div class="facts"><p class="fact"><strong>Gender</strong><span id="gender"></span></p><p class="fact"><strong>Birth date</strong><span id="birth-date"></span></p><p class="fact"><strong>Age</strong><span id="age"></span></p></div><div class="contact-details"><p class="fact"><strong>Home Address</strong><span id="home-address"></span></p><p class="fact"><strong>Mobile Number</strong><span id="mobile-number"></span></p></div></section>
-<section class="card" aria-labelledby="conditions-heading"><h2 id="conditions-heading">Problems</h2><p id="conditions-status" role="status">Loading…</p><ul id="conditions-list" hidden></ul></section><section class="card" aria-labelledby="allergies-heading"><h2 id="allergies-heading">Allergies</h2><p id="allergies-status" role="status">Loading…</p><ul id="allergies-list" hidden></ul></section><section class="card" aria-labelledby="medications-heading"><h2 id="medications-heading">Medications</h2><p id="medications-status" role="status">Loading…</p><ul id="medications-list" hidden></ul></section><section class="card" aria-labelledby="immunizations-heading"><h2 id="immunizations-heading">Immunizations</h2><p id="immunizations-status" role="status">Loading…</p><ul id="immunizations-list" hidden></ul></section><section class="card" aria-labelledby="results-heading"><h2 id="results-heading">Recent results</h2><p id="loading" role="status">Loading your patient record…</p><p id="empty" hidden>The sandbox patient has no matching observations.</p><dl id="results" class="results" hidden></dl><p id="observation-error" role="status" hidden></p></section><section class="card" aria-labelledby="followup-heading">
-<h2 id="followup-heading">Schedule a follow-up</h2>
-<p class="note">Below are dates and times that are available for all physicians. Please schedule a follow-up if necessary or if there are any questions.</p>
-
-<form id="followup-form">
-<p><label for="followup-physician">Choose a physician</label><select id="followup-physician" required><option value="">Select a physician</option><option>Dr. Maya Chen</option><option>Dr. Daniel Brooks</option><option>Dr. Sofia Patel</option><option>Dr. Elena Rivera</option></select></p>
-<p><label for="followup-date">Choose a date</label><select id="followup-date" required></select></p>
-<p><label for="followup-time">Choose a time</label><select id="followup-time" required></select></p>
-<p class="note" id="followup-zone"></p>
-<button id="book-appointment" type="button">Book appointment</button>
-<button type="submit" class="secondary-button">Prepare calendar reminder</button>
-</form>
-<p id="followup-status" role="status"></p>
-<a id="followup-download" hidden>Download calendar reminder</a>
-</section><section class="card" aria-labelledby="health-link-heading"><h2 id="health-link-heading">SMART Health Link</h2><p class="note">Create an encrypted IPS document from this patient and the matching observations. Share the resulting link or QR code only with someone you trust.</p><button id="create-link" type="button">Create SMART Health Link</button><p id="link-status" role="status"></p><textarea id="share-url" aria-label="Shareable link" readonly hidden></textarea><div id="qr" aria-label="QR code for the SMART Health Link"></div></section><p><a href="./" id="sign-out">Sign out</a></p></section><p id="error" role="alert" hidden></p></main>
+<body>
+  <main>
+    <header>
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="14" fill="#116c68"/><path d="M24 9v30M9 24h30" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M12 33c8-2 12-7 15-14" fill="none" stroke="#9de5c9" stroke-width="3" stroke-linecap="round"/></svg>
+        <span>Tavilo Health</span>
+      </div>
+      <h1>My Summary</h1>
+      <p class="page-subtitle">Your patient record and recent results from the connected FHIR sandbox.</p>
+    </header>
+    <section id="signed-out" class="card welcome">
+      <div>
+        <p class="brand-caption">Patient portal</p>
+        <h2>Welcome to your health summary</h2>
+        <p>Sign in to see your patient information and recent results in one place.</p>
+        <a class="sign-in-button" href="./launch.html">Sign in as a patient</a>
+        <br>
+        <a class="secondary-link" href="./health.html">Health check</a>
+      </div>
+      <svg class="welcome-art" viewBox="0 0 360 230" aria-hidden="true"><defs><linearGradient id="art-bg" x2="1" y2="1"><stop stop-color="#d9f3e8"/><stop offset="1" stop-color="#b9dfe9"/></linearGradient></defs><rect width="360" height="230" rx="24" fill="url(#art-bg)"/><circle cx="282" cy="51" r="27" fill="#f7fff9" opacity=".8"/><path d="M0 161Q78 91 170 151T360 114V230H0Z" fill="#86c8b6"/><path d="M0 190Q96 124 184 181T360 151V230H0Z" fill="#459e91"/><path d="M0 211Q88 161 179 199T360 184V230H0Z" fill="#207c76"/><g transform="translate(143 42)"><rect width="76" height="76" rx="22" fill="#fff" opacity=".92"/><path d="M38 17v42M17 38h42" stroke="#13766e" stroke-width="10" stroke-linecap="round"/></g></svg>
+    </section>
+    <section id="record" hidden>
+      <section class="card" aria-labelledby="patient-heading">
+        <h2 id="patient-heading">Patient</h2>
+        <p id="identity"></p>
+        <div class="facts">
+          <p class="fact"><strong>Gender</strong><span id="gender"></span></p>
+          <p class="fact"><strong>Birth date</strong><span id="birth-date"></span></p>
+          <p class="fact"><strong>Age</strong><span id="age"></span></p>
+        </div>
+        <div class="contact-details">
+          <p class="fact"><strong>Home Address</strong><span id="home-address"></span></p>
+          <p class="fact"><strong>Mobile Number</strong><span id="mobile-number"></span></p>
+        </div>
+      </section>
+      <section class="card" aria-labelledby="conditions-heading">
+        <h2 id="conditions-heading">Problems</h2>
+        <p id="conditions-status" role="status">Loading…</p>
+        <ul id="conditions-list" hidden>
+        </ul>
+      </section>
+      <section class="card" aria-labelledby="allergies-heading">
+        <h2 id="allergies-heading">Allergies</h2>
+        <p id="allergies-status" role="status">Loading…</p>
+        <ul id="allergies-list" hidden>
+        </ul>
+      </section>
+      <section class="card" aria-labelledby="medications-heading">
+        <h2 id="medications-heading">Medications</h2>
+        <p id="medications-status" role="status">Loading…</p>
+        <ul id="medications-list" hidden>
+        </ul>
+      </section>
+      <section class="card" aria-labelledby="immunizations-heading">
+        <h2 id="immunizations-heading">Immunizations</h2>
+        <p id="immunizations-status" role="status">Loading…</p>
+        <ul id="immunizations-list" hidden>
+        </ul>
+      </section>
+      <section class="card" aria-labelledby="results-heading">
+        <h2 id="results-heading">Recent results</h2>
+        <p id="loading" role="status">Loading your patient record…</p>
+        <p id="empty" hidden>The sandbox patient has no matching observations.</p>
+        <dl id="results" class="results" hidden>
+        </dl>
+        <p id="observation-error" role="status" hidden></p>
+      </section>
+      <section class="card" aria-labelledby="followup-heading">
+        <h2 id="followup-heading">Schedule a follow-up</h2>
+        <p class="note">Below are dates and times that are available for all physicians. Please schedule a follow-up if necessary or if there are any questions.</p>
+        <form id="followup-form">
+          <p><label for="followup-physician">Choose a physician</label><select id="followup-physician" required><option value="">Select a physician</option><option>Dr. Maya Chen</option><option>Dr. Daniel Brooks</option><option>Dr. Sofia Patel</option><option>Dr. Elena Rivera</option></select></p>
+          <p><label for="followup-date">Choose a date</label><select id="followup-date" required></select></p>
+          <p><label for="followup-time">Choose a time</label><select id="followup-time" required></select></p>
+          <p class="note" id="followup-zone"></p>
+          <button id="book-appointment" type="button">Book appointment</button>
+          <button type="submit" class="secondary-button">Prepare calendar reminder</button>
+        </form>
+        <p id="followup-status" role="status"></p>
+        <a id="followup-download" hidden>Download calendar reminder</a>
+      </section>
+      <section class="card" aria-labelledby="health-link-heading">
+        <h2 id="health-link-heading">SMART Health Link</h2>
+        <p class="note">Create an encrypted IPS document from this patient and the matching observations. Share the resulting link or QR code only with someone you trust.</p>
+        <button id="create-link" type="button">Create SMART Health Link</button>
+        <p id="link-status" role="status"></p>
+        <textarea id="share-url" aria-label="Shareable link" readonly hidden></textarea>
+        <div id="qr" aria-label="QR code for the SMART Health Link">
+        </div>
+      </section>
+      <p><a href="./" id="sign-out">Sign out</a></p>
+    </section>
+    <p id="error" role="alert" hidden></p>
+  </main>
 <script>
 var currentPatient=null,currentObservations=[];
 var observationCodes=["8302-2","85354-9","8480-6","8462-4","2085-9","13457-7"];

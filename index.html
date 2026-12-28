@@ -321,6 +321,7 @@ textarea {
       <section class="card" aria-labelledby="allergies-heading">
         <h2 id="allergies-heading">Allergies</h2>
         <p id="allergies-status" role="status">Loading…</p>
+        <p id="allergy-example" class="note" hidden><strong>Example allergy</strong><br>Penicillin</p>
         <ul id="allergies-list" hidden>
         </ul>
       </section>
@@ -515,12 +516,14 @@ function showSummarySections(summary) {
     var status = document.getElementById(id + "-status");
     var list = document.getElementById(id + "-list");
     if (items === null) {
+      if (type === "AllergyIntolerance") document.getElementById("allergy-example").hidden = false;
       status.textContent = type === "AllergyIntolerance"
         ? "Allergy information could not be retrieved from the sandbox. Your allergy status is unknown."
         : "Could not load this section.";
       return;
     }
     if (!items.length) {
+      if (type === "AllergyIntolerance") document.getElementById("allergy-example").hidden = false;
       status.textContent = type === "AllergyIntolerance"
         ? "The sandbox returned no allergy records."
         : "None recorded";

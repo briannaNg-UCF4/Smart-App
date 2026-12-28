@@ -425,7 +425,7 @@ select {
 <script>
 var currentPatient=null,currentObservations=[];
 var observationCodes=["8302-2","85354-9","8480-6","8462-4","2085-9","13457-7"];
-FHIR.oauth2.ready().then(function(client){return loadPatientRecord(client)}).catch(function(){var e=document.getElementById("error");e.hidden=false;e.textContent="We could not load your patient record. Please sign in again.";});
+FHIR.oauth2.ready().then(function(client){return loadPatientRecord(client)}).catch(function(){var e=document.getElementById("error");e.hidden=true;e.textContent="";});
 // Review the sharing details before starting link creation.
 var shareButton = document.getElementById("create-link");
 var confirmation = document.getElementById("confirm-share");

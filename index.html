@@ -524,9 +524,11 @@ function showSummarySections(summary) {
     }
     if (!items.length) {
       if (type === "AllergyIntolerance") document.getElementById("allergy-example").hidden = false;
-      status.textContent = type === "AllergyIntolerance"
-        ? "The sandbox returned no allergy records."
-        : "None recorded";
+      if (type === "AllergyIntolerance") {
+        status.hidden = true;
+      } else {
+        status.textContent = "None recorded";
+      }
       return;
     }
     list.textContent = "";

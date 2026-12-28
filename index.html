@@ -18,6 +18,7 @@ textarea{display:block;width:100%;min-height:5rem;margin:.4rem 0 1rem;padding:.7
 @media(max-width:520px){main{padding:1rem}.facts{grid-template-columns:1fr}.fact{padding:.55rem .75rem}.result{grid-template-columns:1fr;gap:.15rem}.result dd{padding-bottom:.25rem}section.card{margin:.8rem 0}}
 .brand{display:flex;align-items:center;gap:.7rem;color:#145953;font-weight:800;font-size:1.22rem;letter-spacing:-.03em}.brand-mark{width:2.6rem;height:2.6rem;flex:none}.welcome{display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:1.6rem;padding:clamp(1.2rem,4vw,2.2rem)!important;background:linear-gradient(130deg,#fff,#f1fbf6)!important}.welcome h2{font-size:clamp(1.5rem,4vw,2rem);letter-spacing:-.035em;margin:.35rem 0 .7rem}.welcome p{color:#405b60}.welcome-art{width:100%;display:block}.sign-in-button{display:inline-block;background:#116c68;color:white;border-radius:.65rem;padding:.75rem 1.35rem;text-decoration:none;font-weight:700}.sign-in-button:hover{background:#0b514e}.secondary-link{display:inline-block;margin:.7rem 0 0;color:#116c68}.brand-caption{font-size:.8rem;text-transform:uppercase;letter-spacing:.12em;font-weight:750;color:#116c68!important}@media(max-width:620px){.welcome{grid-template-columns:1fr;gap:1rem}.welcome-art{max-height:190px}}
 select{display:block;width:min(100%,24rem);margin:.35rem 0;padding:.65rem;border:1px solid #9bb0bd;border-radius:.5rem;background:white;color:var(--ink);font:inherit}#followup-form label{font-weight:700}#followup-status:empty{display:none}#followup-status{background:var(--wash);padding:.75rem;border-radius:.5rem}
+.secondary-button{background:white;color:var(--blue);border:1px solid var(--blue);margin:.5rem 0}.secondary-button:hover{background:var(--wash)}
 </style></head>
 <body><main><header><div class="brand"><svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="14" fill="#116c68"/><path d="M24 9v30M9 24h30" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M12 33c8-2 12-7 15-14" fill="none" stroke="#9de5c9" stroke-width="3" stroke-linecap="round"/></svg><span>Tavilo Health</span></div><h1>My Summary</h1><p class="page-subtitle">Your patient record and recent results from the connected FHIR sandbox.</p></header>
 <section id="signed-out" class="card welcome"><div><p class="brand-caption">Patient portal</p><h2>Welcome to your health summary</h2><p>Sign in to see your patient information and recent results in one place.</p><a class="sign-in-button" href="./launch.html">Sign in as a patient</a><br><a class="secondary-link" href="./health.html">Health check</a></div><svg class="welcome-art" viewBox="0 0 360 230" aria-hidden="true"><defs><linearGradient id="art-bg" x2="1" y2="1"><stop stop-color="#d9f3e8"/><stop offset="1" stop-color="#b9dfe9"/></linearGradient></defs><rect width="360" height="230" rx="24" fill="url(#art-bg)"/><circle cx="282" cy="51" r="27" fill="#f7fff9" opacity=".8"/><path d="M0 161Q78 91 170 151T360 114V230H0Z" fill="#86c8b6"/><path d="M0 190Q96 124 184 181T360 151V230H0Z" fill="#459e91"/><path d="M0 211Q88 161 179 199T360 184V230H0Z" fill="#207c76"/><g transform="translate(143 42)"><rect width="76" height="76" rx="22" fill="#fff" opacity=".92"/><path d="M38 17v42M17 38h42" stroke="#13766e" stroke-width="10" stroke-linecap="round"/></g></svg></section>
@@ -31,7 +32,8 @@ select{display:block;width:min(100%,24rem);margin:.35rem 0;padding:.65rem;border
 <p><label for="followup-date">Choose a date</label><select id="followup-date" required></select></p>
 <p><label for="followup-time">Choose a time</label><select id="followup-time" required></select></p>
 <p class="note" id="followup-zone"></p>
-<button type="submit">Prepare calendar reminder</button>
+<button id="book-appointment" type="button">Book appointment</button>
+<button type="submit" class="secondary-button">Prepare calendar reminder</button>
 </form>
 <p id="followup-status" role="status"></p>
 <a id="followup-download" hidden>Download calendar reminder</a>
@@ -94,6 +96,12 @@ function setupFollowup(){
   }
   [["09:00","9:00 AM"],["10:30","10:30 AM"],["13:00","1:00 PM"],["15:30","3:30 PM"]].forEach(function(slot){time.add(new Option(slot[1],slot[0]));});
   document.getElementById("followup-zone").textContent="Times shown in your local time zone ("+Intl.DateTimeFormat().resolvedOptions().timeZone+").";
+  document.getElementById("book-appointment").addEventListener("click",function(){
+    if(!form.reportValidity())return;
+    var start=new Date(date.value+"T"+time.value+":00"),physician=document.getElementById("followup-physician").value;
+    if(!Number.isFinite(start.getTime())||start<=new Date()){status.textContent="Please choose a future time.";return;}
+    status.textContent="Selected "+physician+" for "+start.toLocaleString(undefined,{dateStyle:"full",timeStyle:"short"})+". Contact the physician to confirm this appointment.";
+  });
   form.addEventListener("change",function(){download.hidden=true;status.textContent="";if(url){URL.revokeObjectURL(url);url=null;}});
   form.addEventListener("submit",function(event){
     event.preventDefault();

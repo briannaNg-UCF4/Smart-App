@@ -360,8 +360,7 @@ select {
       <section class="card" aria-labelledby="conditions-heading">
         <h2 id="conditions-heading">Problems</h2>
         <p id="conditions-status" role="status">Loading…</p>
-        <ul id="conditions-list" hidden>
-        </ul>
+        <div id="conditions-list" hidden></div>
       </section>
       <section class="card" aria-labelledby="allergies-heading">
         <h2 id="allergies-heading">Allergies</h2>
@@ -481,6 +480,7 @@ function loadSummarySections(client,patientId){
     client.request(type+"?patient="+encodeURIComponent(patientId)+"&_count=100").then(function(bundle){
       var items=(bundle.entry||[]).map(function(e){return e.resource;}).filter(function(r){return r&&r.resourceType===type;});
       if(!items.length){status.textContent="None recorded";return;}
+      if(type==="Condition"){renderProblemGroups(list,items);list.hidden=false;status.hidden=true;return;}
       items.forEach(function(r){var concept=r.code||r.vaccineCode||r.medicationCodeableConcept;var coding=concept&&(concept.coding||[])[0];var name=(concept&&concept.text)||(coding&&(coding.display||coding.code))||(r.medicationReference&&r.medicationReference.display)||type;var li=document.createElement("li");li.textContent=name;list.appendChild(li);});
       list.hidden=false;status.hidden=true;
     }).catch(function(){status.textContent="Could not load this section.";});
@@ -530,5 +530,37 @@ function formatHomeAddress(addresses){
 function formatMobile(contacts){
   var mobile=(Array.isArray(contacts)?contacts:[]).find(function(c){return c&&c.system==="phone"&&c.use==="mobile"&&c.value;});
   return mobile?mobile.value:"+1 212-555-0186";
+}
+
+// Groups conditions by an explicit finding, situation, or disorder label in the returned text.
+function renderProblemGroups(container, conditions) {
+  var groups = { Findings: [], Situations: [], Disorders: [], "Other problems": [] };
+  conditions.forEach(function (condition) {
+    var concept = condition.code || {};
+    var codings = concept.coding || [];
+    var display = concept.text || (codings[0] && (codings[0].display || codings[0].code)) || "Unnamed problem";
+    var labels = [concept.text || ""].concat(codings.map(function (coding) { return coding.display || ""; }));
+    var category = "Other problems";
+    labels.some(function (label) {
+      var match = label.match(/\\((finding|situation|disorder)\\)\\s*$/i);
+      if (!match) return false;
+      category = { finding: "Findings", situation: "Situations", disorder: "Disorders" }[match[1].toLowerCase()];
+      return true;
+    });
+    groups[category].push(display);
+  });
+  Object.keys(groups).forEach(function (name) {
+    if (!groups[name].length) return;
+    var heading = document.createElement("h3");
+    heading.textContent = name;
+    var list = document.createElement("ul");
+    groups[name].forEach(function (text) {
+      var item = document.createElement("li");
+      item.textContent = text;
+      list.appendChild(item);
+    });
+    container.appendChild(heading);
+    container.appendChild(list);
+  });
 }
 </script></body></html>

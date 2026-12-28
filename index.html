@@ -25,8 +25,9 @@ select{display:block;width:min(100%,24rem);margin:.35rem 0;padding:.65rem;border
 <section class="card" aria-labelledby="conditions-heading"><h2 id="conditions-heading">Problems</h2><p id="conditions-status" role="status">Loading…</p><ul id="conditions-list" hidden></ul></section><section class="card" aria-labelledby="allergies-heading"><h2 id="allergies-heading">Allergies</h2><p id="allergies-status" role="status">Loading…</p><ul id="allergies-list" hidden></ul></section><section class="card" aria-labelledby="medications-heading"><h2 id="medications-heading">Medications</h2><p id="medications-status" role="status">Loading…</p><ul id="medications-list" hidden></ul></section><section class="card" aria-labelledby="immunizations-heading"><h2 id="immunizations-heading">Immunizations</h2><p id="immunizations-status" role="status">Loading…</p><ul id="immunizations-list" hidden></ul></section><section class="card" aria-labelledby="results-heading"><h2 id="results-heading">Recent results</h2><p id="loading" role="status">Loading your patient record…</p><p id="empty" hidden>The sandbox patient has no matching observations.</p><dl id="results" class="results" hidden></dl><p id="observation-error" role="status" hidden></p></section><section class="card" aria-labelledby="followup-heading">
 <h2 id="followup-heading">Schedule a follow-up</h2>
 <p class="note">Below are dates and times that are available for all physicians. Please schedule a follow-up if necessary or if there are any questions.</p>
-<p><strong>Dr. Maya Chen</strong> · Primary care physician (demo)</p>
+
 <p class="note">These are sample times for this sandbox. Calendar reminders do not book appointments.</p><form id="followup-form">
+<p><label for="followup-physician">Choose a physician</label><select id="followup-physician" required><option value="">Select a physician</option><option>Dr. Maya Chen</option><option>Dr. Daniel Brooks</option><option>Dr. Sofia Patel</option><option>Dr. Elena Rivera</option></select></p>
 <p><label for="followup-date">Choose a date</label><select id="followup-date" required></select></p>
 <p><label for="followup-time">Choose a time</label><select id="followup-time" required></select></p>
 <p class="note" id="followup-zone"></p>
@@ -100,10 +101,10 @@ function setupFollowup(){
     if(!Number.isFinite(start.getTime())||start<=new Date()){status.textContent="Please choose a future time.";return;}
     if(url)URL.revokeObjectURL(url);
     var stamp=function(d){return d.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"");};
-    var calendar=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Tavilo Health//Follow-up Reminder//EN","BEGIN:VEVENT","UID:"+crypto.randomUUID()+"@tavilo.example","DTSTAMP:"+stamp(new Date()),"DTSTART:"+stamp(start),"DTEND:"+stamp(end),"SUMMARY:Follow-up appointment reminder (unconfirmed)","DESCRIPTION:Demo reminder. Contact your physician to confirm an appointment.","STATUS:TENTATIVE","END:VEVENT","END:VCALENDAR",""].join("\r\n");
+    var calendar=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Tavilo Health//Follow-up Reminder//EN","BEGIN:VEVENT","UID:"+crypto.randomUUID()+"@tavilo.example","DTSTAMP:"+stamp(new Date()),"DTSTART:"+stamp(start),"DTEND:"+stamp(end),"SUMMARY:Follow-up with "+document.getElementById("followup-physician").value+" (unconfirmed)","DESCRIPTION:Contact your physician to confirm an appointment.","STATUS:TENTATIVE","END:VEVENT","END:VCALENDAR",""].join("\r\n");
     url=URL.createObjectURL(new Blob([calendar],{type:"text/calendar;charset=utf-8"}));
     download.href=url;download.download="follow-up-reminder.ics";download.hidden=false;
-    status.textContent="Reminder prepared for "+start.toLocaleString(undefined,{dateStyle:"full",timeStyle:"short"})+". Contact your physician to confirm the appointment.";
+    status.textContent="Reminder prepared with "+document.getElementById("followup-physician").value+" for "+start.toLocaleString(undefined,{dateStyle:"full",timeStyle:"short"})+". Contact your physician to confirm the appointment.";
   });
 }
 setupFollowup();

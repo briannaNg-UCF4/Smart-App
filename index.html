@@ -518,6 +518,8 @@ function showSummarySections(summary) {
     list.textContent = "";
     if (type === "Condition") {
       renderProblemGroups(list, items);
+    } else if (type === "AllergyIntolerance") {
+      renderAllergies(list, items);
     } else {
       items.forEach(function (resource) {
         var concept = resource.code || resource.vaccineCode || resource.medicationCodeableConcept;
@@ -607,6 +609,41 @@ function renderProblemGroups(container, conditions) {
     });
     container.appendChild(heading);
     container.appendChild(list);
+  });
+}
+
+// Displays recorded allergy names, clinical status, criticality, and reactions.
+function renderAllergies(list, allergies) {
+  function conceptLabel(concept) {
+    if (!concept) return "";
+    var coding = (concept.coding || [])[0];
+    return concept.text || (coding && (coding.display || coding.code)) || "";
+  }
+  allergies.forEach(function (allergy) {
+    var item = document.createElement("li");
+    var name = document.createElement("strong");
+    name.textContent = conceptLabel(allergy.code) || "Allergy not specified";
+    item.appendChild(name);
+    var details = [];
+    var clinicalStatus = conceptLabel(allergy.clinicalStatus);
+    var verification = conceptLabel(allergy.verificationStatus);
+    if (clinicalStatus) details.push("Clinical status: " + clinicalStatus);
+    if (verification) details.push("Verification: " + verification);
+    if (allergy.criticality && allergy.criticality !== "unable-to-assess") {
+      details.push("Criticality: " + allergy.criticality);
+    }
+    (allergy.reaction || []).forEach(function (reaction) {
+      var manifestations = (reaction.manifestation || []).map(conceptLabel).filter(Boolean);
+      if (manifestations.length) details.push("Reaction: " + manifestations.join(", "));
+      if (reaction.severity) details.push("Severity: " + reaction.severity);
+    });
+    if (details.length) {
+      var description = document.createElement("div");
+      description.className = "note";
+      description.textContent = details.join(" · ");
+      item.appendChild(description);
+    }
+    list.appendChild(item);
   });
 }
 </script></body></html>

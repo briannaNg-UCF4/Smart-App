@@ -37,7 +37,7 @@ select{display:block;width:min(100%,24rem);margin:.35rem 0;padding:.65rem;border
 </form>
 <p id="followup-status" role="status"></p>
 <a id="followup-download" hidden>Download calendar reminder</a>
-</section><section class="card" aria-labelledby="health-link-heading"><h2 id="health-link-heading">SMART Health Link</h2><p class="note">Create an encrypted IPS document from this patient and the matching observations. The encrypted file is hosted by the SHL service. Share the resulting link or QR code only with someone you trust.</p><button id="create-link" type="button">Create SMART Health Link</button><p id="link-status" role="status"></p><label for="share-url">SMART Health Link</label><textarea id="share-url" readonly hidden></textarea><div id="qr" aria-label="QR code for the SMART Health Link"></div></section><p><a href="./" id="sign-out">Sign out</a></p></section><p id="error" role="alert" hidden></p></main>
+</section><section class="card" aria-labelledby="health-link-heading"><h2 id="health-link-heading">SMART Health Link</h2><p class="note">Create an encrypted IPS document from this patient and the matching observations. Share the resulting link or QR code only with someone you trust.</p><button id="create-link" type="button">Create SMART Health Link</button><p id="link-status" role="status"></p><label for="share-url">SMART Health Link</label><textarea id="share-url" readonly hidden></textarea><div id="qr" aria-label="QR code for the SMART Health Link"></div></section><p><a href="./" id="sign-out">Sign out</a></p></section><p id="error" role="alert" hidden></p></main>
 <script>
 var currentPatient=null,currentObservations=[];
 var observationCodes=["8302-2","85354-9","8480-6","8462-4","2085-9","13457-7"];

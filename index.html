@@ -277,6 +277,20 @@ textarea {
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
+.data-details {
+  grid-column: 1 / -1;
+  padding: 1rem 1.2rem;
+  border: 1px solid var(--line);
+  border-radius: .85rem;
+  background: var(--surface);
+}
+.data-details summary {
+  color: var(--deep);
+  font-weight: 750;
+  cursor: pointer;
+}
+.data-details p { margin: .6rem 0; }
+.data-details ul { margin: .5rem 0; }
 </style></head>
 <body>
   <main>
@@ -298,6 +312,21 @@ textarea {
         <a class="secondary-link" href="./health.html">Health check</a>
       </div>
       <svg class="welcome-art" viewBox="0 0 360 230" aria-hidden="true"><defs><linearGradient id="art-bg" x2="1" y2="1"><stop stop-color="#d9f3e8"/><stop offset="1" stop-color="#b9dfe9"/></linearGradient></defs><rect width="360" height="230" rx="24" fill="url(#art-bg)"/><circle cx="282" cy="51" r="27" fill="#f7fff9" opacity=".8"/><path d="M0 161Q78 91 170 151T360 114V230H0Z" fill="#86c8b6"/><path d="M0 190Q96 124 184 181T360 151V230H0Z" fill="#459e91"/><path d="M0 211Q88 161 179 199T360 184V230H0Z" fill="#207c76"/><g transform="translate(143 42)"><rect width="76" height="76" rx="22" fill="#fff" opacity=".92"/><path d="M38 17v42M17 38h42" stroke="#13766e" stroke-width="10" stroke-linecap="round"/></g></svg>
+      <details class="data-details" open>
+        <summary>Information this application requests</summary>
+        <p>This application attempts to read the following information from the connected EHR.</p>
+        <ul>
+          <li><strong>Read</strong> your profile information</li>
+          <li><strong>Read</strong> demographic data</li>
+          <li><strong>Read</strong> AllergyIntolerance data</li>
+          <li><strong>Read</strong> MedicationRequest data</li>
+          <li><strong>Read</strong> Condition data</li>
+          <li><strong>Read</strong> Observation data</li>
+          <li><strong>Read</strong> Immunization data</li>
+        </ul>
+        <p class="note">Available information depends on the permissions granted by the EHR.</p>
+      </details>
+
     </section>
     <section id="record" hidden>
       <section class="card" aria-labelledby="patient-heading">

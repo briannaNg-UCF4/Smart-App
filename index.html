@@ -406,42 +406,44 @@ document.getElementById("sign-out").addEventListener("click",function(event){eve
 function loadPatientRecord(client) {
   document.getElementById("signed-out").hidden = true;
   document.getElementById("record").hidden = false;
-  return loadSummary(client).then(function (summary) {
-    showPatient(summary.patient);
-    showSummarySections(summary);
-    if (summary.results === null) {
-      document.getElementById("loading").hidden = true;
-      var error = document.getElementById("observation-error");
-      error.hidden = false;
-      error.textContent = "We could not load recent results.";
-    } else {
-      showResults(summary.results);
-    }
-  }).catch(function () {
+  var summary = loadSummary(client);
+  summary.patient.then(showPatient).catch(function () {
     document.getElementById("record").hidden = true;
     document.getElementById("signed-out").hidden = false;
   });
-}
-
-// Reads the sections of an International Patient Summary, scoped to the signed-in patient.
-function loadSummary(client) {
-  var id = client.patient.id;
-  return Promise.all([
-    client.patient.read(),
-    search(client, "Condition", id),
-    search(client, "AllergyIntolerance", id),
-    search(client, "MedicationRequest", id),
-    search(client, "Immunization", id),
-    search(client, "Observation", id)
-  ]).then(function (rows) {
-    return {
-      patient: rows[0], problems: rows[1], allergies: rows[2],
-      medications: rows[3], immunizations: rows[4], results: rows[5]
-    };
+  ["problems", "allergies", "medications", "immunizations"].forEach(function (key) {
+    summary[key].then(function (items) {
+      var section = {};
+      section[key] = items;
+      showSummarySections(section);
+    });
+  });
+  summary.results.then(function (items) {
+    if (items === null) {
+      document.getElementById("loading").hidden = true;
+      var error = document.getElementById("observation-error");
+      error.hidden = false;
+      error.textContent = "We could not load recent results. Please try again later.";
+    } else {
+      showResults(items);
+    }
   });
 }
 
-// Searches the patient's resources. A failed search stays distinct from an empty list.
+// Starts each patient summary request independently so one slow section cannot hide the others.
+function loadSummary(client) {
+  var id = client.patient.id;
+  return {
+    patient: client.patient.read(),
+    problems: search(client, "Condition", id),
+    allergies: search(client, "AllergyIntolerance", id),
+    medications: search(client, "MedicationRequest", id),
+    immunizations: search(client, "Immunization", id),
+    results: search(client, "Observation", id)
+  };
+}
+
+// Searches the signed-in patient's resources and preserves the difference between failure and no records.
 function search(client, type, patientId) {
   var request = type === "Observation"
     ? loadObservations(client, patientId)
@@ -452,8 +454,30 @@ function search(client, type, patientId) {
       });
   return request.catch(function () { return null; });
 }
-// Requests only the listed Observation codes for the authorized patient and reads the returned entries.
-function loadObservations(client,patientId){return client.request("Observation?patient="+encodeURIComponent(patientId)+"&code="+encodeURIComponent(observationCodes.join(","))+"&_count=100").then(function(bundle){return(bundle&&bundle.entry||[]).map(function(x){return x.resource}).filter(Boolean)});}
+
+// Requests each result code separately and keeps results from successful searches.
+function loadObservations(client, patientId) {
+  var requests = observationCodes.map(function (code) {
+    return client.request("Observation?patient=" + encodeURIComponent(patientId) +
+      "&code=" + encodeURIComponent(code) + "&_count=100")
+      .then(function (bundle) {
+        return (bundle.entry || []).map(function (entry) { return entry.resource; })
+          .filter(function (resource) { return resource && resource.resourceType === "Observation"; });
+      }).catch(function () { return null; });
+  });
+  return Promise.all(requests).then(function (responses) {
+    if (responses.every(function (response) { return response === null; })) {
+      throw new Error("Observation searches failed");
+    }
+    var seen = new Set();
+    return [].concat.apply([], responses.filter(Boolean)).filter(function (resource) {
+      if (!resource.id) return true;
+      if (seen.has(resource.id)) return false;
+      seen.add(resource.id);
+      return true;
+    });
+  });
+}
 // Reads defensive Patient name, gender, birthDate and shows the calculated age.
 function showPatient(patient){currentPatient=patient;document.getElementById("identity").textContent=formatName(patient);document.getElementById("gender").textContent=patient.gender||"Not recorded";document.getElementById("birth-date").textContent=patient.birthDate||"Not recorded";document.getElementById("age").textContent=formatAge(patient.birthDate);document.getElementById("home-address").textContent=formatHomeAddress(patient.address);document.getElementById("mobile-number").textContent=formatMobile(patient.telecom);}
 // Selects the newest effectiveDateTime or issued observation and reads valueQuantity or blood pressure components for each visible row.
@@ -486,6 +510,7 @@ function showSummarySections(summary) {
   ];
   sections.forEach(function (section) {
     var type = section[0], id = section[1], items = section[2];
+    if (items === undefined) return;
     var status = document.getElementById(id + "-status");
     var list = document.getElementById(id + "-list");
     if (items === null) { status.textContent = "Could not load this section."; return; }

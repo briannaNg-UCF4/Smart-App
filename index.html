@@ -100,7 +100,7 @@ function setupFollowup(){
     if(!form.reportValidity())return;
     var start=new Date(date.value+"T"+time.value+":00"),physician=document.getElementById("followup-physician").value;
     if(!Number.isFinite(start.getTime())||start<=new Date()){status.textContent="Please choose a future time.";return;}
-    status.textContent="Selected "+physician+" for "+start.toLocaleString(undefined,{dateStyle:"full",timeStyle:"short"})+". Contact the physician to confirm this appointment.";
+    status.textContent="Selected "+physician+" for "+start.toLocaleString(undefined,{dateStyle:"full",timeStyle:"short"})+". You will be contacted to confirm the appointment and provide requested information.";
   });
   form.addEventListener("change",function(){download.hidden=true;status.textContent="";if(url){URL.revokeObjectURL(url);url=null;}});
   form.addEventListener("submit",function(event){

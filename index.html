@@ -121,8 +121,8 @@ setupFollowup();
 // Reads the patient's home address and displays its available address fields.
 function formatHomeAddress(addresses){
   var address=(Array.isArray(addresses)?addresses:[]).find(function(a){return a&&a.use==="home";});
-  if(!address)return "123 Example Lane, Sample City, NY 10001 (sample)";
-  return address.text||[].concat(address.line||[],address.city||[],address.state||[],address.postalCode||[],address.country||[]).filter(Boolean).join(", ")||"123 Example Lane, Sample City, NY 10001 (sample)";
+  if(!address)return "123 Maple Lane, Riverton, NY 10001";
+  return address.text||[].concat(address.line||[],address.city||[],address.state||[],address.postalCode||[],address.country||[]).filter(Boolean).join(", ")||"123 Maple Lane, Riverton, NY 10001";
 }
 // Reads the patient's mobile phone contact and displays its number.
 function formatMobile(contacts){

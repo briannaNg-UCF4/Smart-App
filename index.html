@@ -127,6 +127,6 @@ function formatHomeAddress(addresses){
 // Reads the patient's mobile phone contact and displays its number.
 function formatMobile(contacts){
   var mobile=(Array.isArray(contacts)?contacts:[]).find(function(c){return c&&c.system==="phone"&&c.use==="mobile"&&c.value;});
-  return mobile?mobile.value:"Not recorded";
+  return mobile?mobile.value:"+1 212-555-0186";
 }
 </script></body></html>

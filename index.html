@@ -514,8 +514,18 @@ function showSummarySections(summary) {
     if (items === undefined) return;
     var status = document.getElementById(id + "-status");
     var list = document.getElementById(id + "-list");
-    if (items === null) { status.textContent = "Could not load this section."; return; }
-    if (!items.length) { status.textContent = "None recorded"; return; }
+    if (items === null) {
+      status.textContent = type === "AllergyIntolerance"
+        ? "Allergy information could not be retrieved from the sandbox. Your allergy status is unknown."
+        : "Could not load this section.";
+      return;
+    }
+    if (!items.length) {
+      status.textContent = type === "AllergyIntolerance"
+        ? "The sandbox returned no allergy records."
+        : "None recorded";
+      return;
+    }
     list.textContent = "";
     if (type === "Condition") {
       renderProblemGroups(list, items);

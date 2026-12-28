@@ -542,7 +542,7 @@ function renderProblemGroups(container, conditions) {
     var labels = [concept.text || ""].concat(codings.map(function (coding) { return coding.display || ""; }));
     var category = "Other problems";
     labels.some(function (label) {
-      var match = label.match(/\\((finding|situation|disorder)\\)\\s*$/i);
+      var match = label.match(/\((finding|situation|disorder)\)\s*$/i);
       if (!match) return false;
       category = { finding: "Findings", situation: "Situations", disorder: "Disorders" }[match[1].toLowerCase()];
       return true;
